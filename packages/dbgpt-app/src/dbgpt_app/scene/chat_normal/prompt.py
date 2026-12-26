@@ -1,17 +1,19 @@
 from dbgpt._private.config import Config
-from dbgpt.util.language import select_localized
 from dbgpt.core import (
     ChatPromptTemplate,
     HumanPromptTemplate,
     MessagesPlaceholder,
     SystemPromptTemplate,
 )
+from dbgpt.util.language import select_localized
 from dbgpt_app.scene import AppScenePromptTemplateAdapter, ChatScene
 from dbgpt_app.scene.chat_normal.out_parser import NormalChatOutputParser
 
 PROMPT_SCENE_DEFINE_EN = "You are a helpful AI assistant."
 PROMPT_SCENE_DEFINE_ZH = "你是一个有用的 AI 助手。"
-PROMPT_SCENE_DEFINE_PT = "Você é um assistente de IA útil. Responda em português do Brasil."
+PROMPT_SCENE_DEFINE_PT = (
+    "Você é um assistente de IA útil. Responda em português do Brasil."
+)
 
 CFG = Config()
 

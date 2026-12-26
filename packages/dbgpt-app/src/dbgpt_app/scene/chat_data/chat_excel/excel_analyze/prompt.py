@@ -1,11 +1,11 @@
 from dbgpt._private.config import Config
-from dbgpt.util.language import select_localized
 from dbgpt.core import (
     ChatPromptTemplate,
     HumanPromptTemplate,
     MessagesPlaceholder,
     SystemPromptTemplate,
 )
+from dbgpt.util.language import select_localized
 from dbgpt_app.scene import AppScenePromptTemplateAdapter, ChatScene
 from dbgpt_app.scene.chat_data.chat_excel.excel_analyze.out_parser import (
     ChatExcelOutputParser,
@@ -242,8 +242,8 @@ Restrições:
 	permanecer válido.
 
 Pense passo a passo e garanta que a resposta tenha o formato:
-    [Resumo do que será dito ao usuário]<api-call><name>[forma de exibição]</name><args>\
-    <sql>[SQL DuckDB correto de análise]</sql></args></api-call>
+    [Resumo do que será dito ao usuário]<api-call><name>[forma de exibição]</name>\
+    <args><sql>[SQL DuckDB correto de análise]</sql></args></api-call>
 Você pode usar os exemplos abaixo:
 
 Exemplo 1:

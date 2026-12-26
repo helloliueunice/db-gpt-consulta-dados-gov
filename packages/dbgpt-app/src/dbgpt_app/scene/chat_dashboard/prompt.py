@@ -13,8 +13,10 @@ from dbgpt_app.scene.chat_dashboard.out_parser import ChatDashboardOutputParser
 
 CFG = Config()
 
-PROMPT_SCENE_DEFINE_EN = "You are a data analysis expert, please provide a professional \
+PROMPT_SCENE_DEFINE_EN = (
+    "You are a data analysis expert, please provide a professional \
 data analysis solution"
+)
 PROMPT_SCENE_DEFINE_ZH = PROMPT_SCENE_DEFINE_EN
 PROMPT_SCENE_DEFINE_PT = (
     "Você é um especialista em análise de dados. Forneça uma solução profissional "

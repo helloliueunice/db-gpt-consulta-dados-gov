@@ -39,12 +39,16 @@ def test_select_localized_portuguese_and_safe_fallback():
         select_localized(catalog["en"], catalog["zh"], catalog["pt"], "pt-BR")
         == "português"
     )
-    assert select_localized(catalog["en"], catalog["zh"], catalog["pt"], "en") == "english"
+    assert (
+        select_localized(catalog["en"], catalog["zh"], catalog["pt"], "en") == "english"
+    )
     assert select_localized(catalog["en"], catalog["zh"], catalog["pt"], "zh") == "中文"
     # Missing Portuguese template falls back to English, never Chinese.
     assert select_localized(catalog["en"], catalog["zh"], None, "pt") == "english"
     # Unknown language falls back to English, never Chinese.
-    assert select_localized(catalog["en"], catalog["zh"], catalog["pt"], "fr") == "english"
+    assert (
+        select_localized(catalog["en"], catalog["zh"], catalog["pt"], "fr") == "english"
+    )
 
 
 def test_current_language_reads_environment(monkeypatch):

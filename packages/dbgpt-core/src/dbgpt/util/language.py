@@ -14,9 +14,7 @@ CANONICAL_LANGUAGES = ("en", "zh", "pt")
 DEFAULT_LANGUAGE = "en"
 
 
-def normalize_language(
-    language: Optional[str], default: str = DEFAULT_LANGUAGE
-) -> str:
+def normalize_language(language: Optional[str], default: str = DEFAULT_LANGUAGE) -> str:
     """Normalize a language tag to ``en``, ``zh`` or ``pt``.
 
     Accepts values such as ``en``, ``en-US``, ``zh``, ``zh-CN``, ``zh_CN``,

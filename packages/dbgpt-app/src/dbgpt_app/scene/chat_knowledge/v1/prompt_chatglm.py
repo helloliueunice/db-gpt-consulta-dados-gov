@@ -1,11 +1,11 @@
 from dbgpt._private.config import Config
-from dbgpt.util.language import select_localized
 from dbgpt.core import (
     ChatPromptTemplate,
     HumanPromptTemplate,
     MessagesPlaceholder,
     SystemPromptTemplate,
 )
+from dbgpt.util.language import select_localized
 from dbgpt_app.scene import AppScenePromptTemplateAdapter, ChatScene
 from dbgpt_app.scene.chat_normal.out_parser import NormalChatOutputParser
 

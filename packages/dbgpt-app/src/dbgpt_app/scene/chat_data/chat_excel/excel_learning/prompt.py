@@ -1,12 +1,12 @@
 import json
 
 from dbgpt._private.config import Config
-from dbgpt.util.language import select_localized
 from dbgpt.core import (
     ChatPromptTemplate,
     HumanPromptTemplate,
     SystemPromptTemplate,
 )
+from dbgpt.util.language import select_localized
 from dbgpt_app.scene import AppScenePromptTemplateAdapter, ChatScene
 from dbgpt_app.scene.chat_data.chat_excel.excel_learning.out_parser import (
     LearningExcelOutputParser,

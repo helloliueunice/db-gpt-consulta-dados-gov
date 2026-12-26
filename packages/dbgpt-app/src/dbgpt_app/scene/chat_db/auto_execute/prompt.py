@@ -133,15 +133,17 @@ PROMPT_SCENE_DEFINE = select_localized(
 RESPONSE_FORMAT_SIMPLE = select_localized(
     en={
         "thoughts": "thoughts summary to say to user",
-        "direct_response": "If the context is sufficient to answer user, reply directly "
-        "without sql",
+        "direct_response": (
+            "If the context is sufficient to answer user, reply directly without sql"
+        ),
         "sql": "SQL Query to run",
         "display_type": "Data display method",
     },
     zh={
         "thoughts": "thoughts summary to say to user",
-        "direct_response": "If the context is sufficient to answer user, reply directly "
-        "without sql",
+        "direct_response": (
+            "If the context is sufficient to answer user, reply directly without sql"
+        ),
         "sql": "SQL Query to run",
         "display_type": "Data display method",
     },
