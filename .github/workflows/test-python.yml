@@ -1,0 +1,68 @@
+name: Test Python
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - packages/**
+      - pyproject.toml
+      - uv.lock
+      - .github/workflows/test-python.yml
+  push:
+    branches:
+      - main
+    paths:
+      - packages/**
+      - pyproject.toml
+      - uv.lock
+      - .github/workflows/test-python.yml
+
+concurrency:
+  group: ${{ github.event.number || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  test-python:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python-version: ["3.10", "3.11"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest pytest-cov
+
+      - name: Run tests
+        env:
+          PYTHONPATH: packages/dbgpt-core/src:packages/dbgpt-app/src
+        run: |
+          pytest \
+            packages/dbgpt-core/src/dbgpt/util/tests/test_language.py \
+            packages/dbgpt-app/src/dbgpt_app/tests/test_pt_prompts.py \
+            packages/dbgpt-core/src/dbgpt/util/tests/test_sql_utils.py \
+            packages/dbgpt-core/src/dbgpt/util/tests/test_json_utils.py \
+            --cov=dbgpt.util.language \
+            --cov-report=xml:coverage-${{ matrix.python-version }}-${{ matrix.os }}.xml \
+            --junitxml=pytest_report-${{ matrix.python-version }}-${{ matrix.os }}.xml
+
+      - name: Upload test and coverage results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-and-coverage-results-${{ matrix.python-version }}-${{ matrix.os }}
+          path: |
+            pytest_report-${{ matrix.python-version }}-${{ matrix.os }}.xml
+            coverage-${{ matrix.python-version }}-${{ matrix.os }}.xml
+          if-no-files-found: ignore
