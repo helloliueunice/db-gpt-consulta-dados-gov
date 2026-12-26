@@ -33,6 +33,33 @@ function loadModule(filePath) {
   return module.exports;
 }
 
+function collectDuplicateKeys(filePath) {
+  const source = fs.readFileSync(filePath, 'utf8');
+  const sourceFile = ts.createSourceFile(filePath, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  const duplicates = [];
+
+  function visit(node, pathParts) {
+    if (ts.isObjectLiteralExpression(node)) {
+      const seen = new Map();
+      for (const prop of node.properties) {
+        if (!ts.isPropertyAssignment(prop) && !ts.isShorthandPropertyAssignment(prop)) continue;
+        const name = prop.name;
+        if (!name || !(ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isNumericLiteral(name))) continue;
+        const key = name.text;
+        const full = [...pathParts, key].join('.');
+        if (seen.has(key)) duplicates.push(full);
+        else seen.set(key, true);
+        if (ts.isPropertyAssignment(prop)) visit(prop.initializer, [...pathParts, key]);
+      }
+      return;
+    }
+    ts.forEachChild(node, child => visit(child, pathParts));
+  }
+
+  visit(sourceFile, []);
+  return duplicates;
+}
+
 function collectKeys(value, prefix = '') {
   if (value && typeof value === 'object' && !Array.isArray(value)) {
     return Object.keys(value).flatMap(key => collectKeys(value[key], prefix ? `${prefix}.${key}` : key));
@@ -74,6 +101,11 @@ for (const file of files) {
     console.error(`Missing ${ptPath}`);
     failed = true;
     continue;
+  }
+  const duplicateKeys = collectDuplicateKeys(ptPath);
+  if (duplicateKeys.length) {
+    failed = true;
+    console.error(`${file}: duplicate keys=${duplicateKeys.join(', ')}`);
   }
   const enKeys = new Set(collectKeys(unwrap(loadModule(enPath))));
   const ptKeys = new Set(collectKeys(unwrap(loadModule(ptPath))));
