@@ -74,15 +74,33 @@ jobs:
           path: dist/*
           retention-days: 7
       
+      - name: Check package registry credentials
+        id: registry
+        env:
+          TEST_PYPI_API_TOKEN: ${{ secrets.TEST_PYPI_API_TOKEN }}
+          PYPI_API_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
+        run: |
+          if [ -n "${TEST_PYPI_API_TOKEN}" ]; then
+            echo "can_publish_testpypi=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "can_publish_testpypi=false" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -n "${PYPI_API_TOKEN}" ]; then
+            echo "can_publish_pypi=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "can_publish_pypi=false" >> "$GITHUB_OUTPUT"
+            echo "PyPI credentials are not configured. Package artifacts were built without publishing."
+          fi
+
       - name: Publish package to TestPyPI
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_to_testpypi == true }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_to_testpypi == true && steps.registry.outputs.can_publish_testpypi == 'true' }}
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           password: ${{ secrets.TEST_PYPI_API_TOKEN }}
           repository-url: https://test.pypi.org/legacy/
       
       - name: Publish package distributions to PyPI
-        if: ${{ github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.publish_to_pypi == true) }}
+        if: ${{ (github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.publish_to_pypi == true)) && steps.registry.outputs.can_publish_pypi == 'true' }}
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           password: ${{ secrets.PYPI_API_TOKEN }}
