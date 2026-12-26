@@ -30,6 +30,7 @@ $(VENV)/.testenv: $(VENV)/bin/activate
 		. $(VENV_BIN)/activate && uv sync --active --all-packages \
 			--extra "base" \
 			--extra "proxy_openai" \
+			--extra "proxy_litellm" \
 			--extra "rag" \
 			--extra "storage_chromadb" \
 			--extra "dbgpts" \
@@ -38,6 +39,7 @@ $(VENV)/.testenv: $(VENV)/bin/activate
 		. $(VENV_BIN)/activate && uv sync --all-packages \
 			--extra "base" \
 			--extra "proxy_openai" \
+			--extra "proxy_litellm" \
 			--extra "rag" \
 			--extra "storage_chromadb" \
 			--extra "dbgpts" \
