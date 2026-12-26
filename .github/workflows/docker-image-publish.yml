@@ -1,9 +1,10 @@
+
 name: Push docker image
 
 on:
   release:
     types: [published]
-  workflow_dispatch:
+  workflow_dispatch: 
 
 permissions:
   contents: read
@@ -14,7 +15,7 @@ jobs:
     # run unless event type is pull_request
     if: github.event_name != 'pull_request'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v3
       - name: free disk space
         run: |
           sudo swapoff -a
@@ -26,40 +27,16 @@ jobs:
           fi
           df -h
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@v2
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-      - name: Check Docker Hub credentials
-        id: registry
-        env:
-          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
-          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
-        run: |
-          if [ -n "${DOCKERHUB_USERNAME}" ] && [ -n "${DOCKERHUB_TOKEN}" ]; then
-            echo "can_push=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "can_push=false" >> "$GITHUB_OUTPUT"
-            echo "Docker Hub credentials are not configured. The image will be built without pushing."
-          fi
+        uses: docker/setup-buildx-action@v2
       - name: Login to Docker Hub
-        if: steps.registry.outputs.can_push == 'true'
-        uses: docker/login-action@v3
+        uses: docker/login-action@v2
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - name: Build image
-        if: steps.registry.outputs.can_push != 'true'
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          file: ./docker/base/Dockerfile
-          build-args: |
-            PIP_INDEX_URL=https://pypi.org/simple
-          platforms: linux/amd64
-          push: false
       - name: Build and push
-        if: steps.registry.outputs.can_push == 'true'
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v4
         with:
           context: .
           file: ./docker/base/Dockerfile
