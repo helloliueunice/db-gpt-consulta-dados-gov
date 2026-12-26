@@ -68,9 +68,7 @@ export const CommonPt = {
   Automatic: 'Automático',
   Process: 'Processar',
   Automatic_desc: 'Define automaticamente as regras de segmentação e pré-processamento.',
-  chunk_size: 'chunk_size',
   The_size_of_the_data_chunks: 'O tamanho dos fragmentos de dados usados no processamento',
-  chunk_overlap: 'chunk_overlap',
   retrieve_mode: 'retrieve_mode',
   The_amount_of_overlap: 'A quantidade de sobreposição entre fragmentos de dados adjacentes',
   The_strategy_of_query_retrival: 'A estratégia de recuperação de dados da consulta no processamento',
@@ -1002,7 +1000,6 @@ export const CommonPt = {
   // ── Create Knowledge Unified Form ──
   create_and_sync: 'Criar e sincronizar',
   create_and_upload: 'Criar e enviar',
-  create_failed: 'Falha ao criar',
   upload_failed: 'Falha no envio',
   upload_sync_failed: 'O envio foi concluído, mas a sincronização falhou',
   upload_sync_completed: 'Criado e sincronizado com sucesso',

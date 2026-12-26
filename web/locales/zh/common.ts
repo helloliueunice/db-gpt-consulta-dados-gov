@@ -77,9 +77,7 @@ export const CommonZh: Resources['translation'] = {
   Automatic: '自动切片',
   Process: '切片处理',
   Automatic_desc: '自动设置分割和预处理规则。',
-  chunk_size: '块大小',
   The_size_of_the_data_chunks: '处理中使用的数据块的大小',
-  chunk_overlap: '块重叠',
   retrieve_mode: '检索策略',
   The_amount_of_overlap: '相邻数据块之间的重叠量',
   The_strategy_of_query_retrival: '召回的检索策略',
@@ -995,7 +993,6 @@ export const CommonZh: Resources['translation'] = {
   // ── Create Knowledge Unified Form ──
   create_and_sync: '创建并同步',
   create_and_upload: '创建并上传',
-  create_failed: '创建失败',
   upload_failed: '上传失败',
   upload_sync_failed: '上传成功但同步失败',
   upload_sync_completed: '创建并同步成功',
