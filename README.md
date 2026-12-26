@@ -1,4 +1,8 @@
 <p align="center">
+  <a href="README_pt-BR.md">Português (Brasil)</a>
+</p>
+
+<p align="center">
   <img src="assets/readme-en/brand.png" alt="DB-GPT" width="280" />
 </p>
 

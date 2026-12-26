@@ -59,7 +59,7 @@ export async function createExport(sessionId: string, runId: string, revision: s
       session_id: sessionId,
       revision,
       format,
-      language: i18next.language?.toLowerCase().startsWith('en') ? 'en' : 'zh',
+      language: i18next.language?.toLowerCase().startsWith('zh') ? 'zh' : 'en',
     }),
   );
 }

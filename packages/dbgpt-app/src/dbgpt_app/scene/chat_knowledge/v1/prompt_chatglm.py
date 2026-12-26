@@ -1,4 +1,5 @@
 from dbgpt._private.config import Config
+from dbgpt.util.language import select_localized
 from dbgpt.core import (
     ChatPromptTemplate,
     HumanPromptTemplate,
@@ -35,8 +36,22 @@ randomly.
             {question}
 """
 
-_DEFAULT_TEMPLATE = (
-    _DEFAULT_TEMPLATE_EN if CFG.LANGUAGE == "en" else _DEFAULT_TEMPLATE_ZH
+_DEFAULT_TEMPLATE_PT = """ Com base nas informações conhecidas abaixo, responda às \
+perguntas do usuário de forma profissional e concisa. Se não for possível obter a \
+resposta a partir do conteúdo fornecido, diga: "As informações da base de \
+conhecimento não são suficientes para responder a esta pergunta." É proibido \
+inventar informações. Responda em português do Brasil.
+            conteúdo conhecido:
+            {context}
+            pergunta:
+            {question}
+"""
+
+_DEFAULT_TEMPLATE = select_localized(
+    en=_DEFAULT_TEMPLATE_EN,
+    zh=_DEFAULT_TEMPLATE_ZH,
+    pt=_DEFAULT_TEMPLATE_PT,
+    language=CFG.LANGUAGE,
 )
 
 

@@ -1,4 +1,5 @@
 from dbgpt._private.config import Config
+from dbgpt.util.language import select_localized
 from dbgpt.core import ChatPromptTemplate, HumanPromptTemplate
 from dbgpt_app.scene import AppScenePromptTemplateAdapter, ChatScene
 from dbgpt_app.scene.chat_knowledge.refine_summary.out_parser import (
@@ -23,8 +24,18 @@ _DEFAULT_TEMPLATE_EN = """We have provided an existing summary up to a certain p
 with points 1.2.and 3.
 """
 
-_DEFAULT_TEMPLATE = (
-    _DEFAULT_TEMPLATE_EN if CFG.LANGUAGE == "en" else _DEFAULT_TEMPLATE_ZH
+_DEFAULT_TEMPLATE_PT = """Já fornecemos um resumo existente até certo ponto: \
+{existing_answer}\nTemos a oportunidade de refinar o resumo existente \
+(somente se necessário) com o contexto adicional abaixo.
+\nCom base no raciocínio anterior, resuma a conclusão final de acordo com os \
+pontos 1, 2 e 3, em português do Brasil.
+"""
+
+_DEFAULT_TEMPLATE = select_localized(
+    en=_DEFAULT_TEMPLATE_EN,
+    zh=_DEFAULT_TEMPLATE_ZH,
+    pt=_DEFAULT_TEMPLATE_PT,
+    language=CFG.LANGUAGE,
 )
 
 PROMPT_RESPONSE = """"""

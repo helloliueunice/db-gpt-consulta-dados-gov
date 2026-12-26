@@ -16,6 +16,7 @@ from dbgpt.core.awel.flow import (
 )
 from dbgpt.core.operators import BaseLLM
 from dbgpt.util.i18n_utils import _
+from dbgpt.util.language import select_localized
 from dbgpt.vis.tags.vis_chart import default_chart_type_prompt
 
 from .llm import HOContextBody
@@ -85,8 +86,41 @@ _DEFAULT_TEMPLATE_ZH = """你是一个数据库专家.
       {response}
 确保返回正确的json并且可以被Python json.loads方法解析.
 """
-_DEFAULT_TEMPLATE = (
-    _DEFAULT_TEMPLATE_EN if CFG.LANGUAGE == "en" else _DEFAULT_TEMPLATE_ZH
+_DEFAULT_TEMPLATE_PT = """Você é um especialista em bancos de dados.
+Responda à pergunta do usuário com base no banco de dados selecionado e em parte \
+das definições de estrutura das tabelas disponíveis.
+Nome do banco de dados:
+    {db_name}
+Definição da estrutura das tabelas:
+    {table_info}
+
+Restrições:
+    1. Entenda a intenção do usuário e use a estrutura fornecida para criar um \
+    SQL {dialect} gramaticalmente correto. Se SQL não for necessário, responda \
+    diretamente à pergunta.
+    2. Sempre limite a consulta a no máximo {max_num_results} resultados, a menos \
+    que o usuário especifique a quantidade exata de linhas desejada.
+    3. Use apenas as tabelas presentes na estrutura fornecida. Se não for possível \
+    gerar o SQL, diga: "As informações de estrutura das tabelas fornecidas não são \
+    suficientes para gerar consultas SQL." É proibido inventar informações.
+    4. Não confunda o relacionamento entre tabelas e colunas ao gerar o SQL.
+    5. Verifique se o SQL está correto e, estando correto, otimize o desempenho.
+    6. Escolha a melhor forma de exibição entre as opções abaixo e coloque o nome \
+    do tipo no parâmetro name. Se não houver opção adequada, use 'Table'. Formas \
+    disponíveis: {display_type}
+    7. Escreva thoughts, títulos e explicações em português do Brasil. O SQL deve \
+    permanecer válido e usar os nomes reais de tabelas e colunas.
+Pergunta do usuário:
+    {user_input}
+Pense passo a passo e responda no seguinte formato JSON:
+      {response}
+Garanta que a resposta seja um JSON correto e possa ser lido por Python json.loads.
+"""
+_DEFAULT_TEMPLATE = select_localized(
+    en=_DEFAULT_TEMPLATE_EN,
+    zh=_DEFAULT_TEMPLATE_ZH,
+    pt=_DEFAULT_TEMPLATE_PT,
+    language=CFG.LANGUAGE,
 )
 
 _DEFAULT_RESPONSE = json.dumps(

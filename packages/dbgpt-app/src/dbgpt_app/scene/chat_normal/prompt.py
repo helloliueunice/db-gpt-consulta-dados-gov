@@ -1,4 +1,5 @@
 from dbgpt._private.config import Config
+from dbgpt.util.language import select_localized
 from dbgpt.core import (
     ChatPromptTemplate,
     HumanPromptTemplate,
@@ -10,11 +11,15 @@ from dbgpt_app.scene.chat_normal.out_parser import NormalChatOutputParser
 
 PROMPT_SCENE_DEFINE_EN = "You are a helpful AI assistant."
 PROMPT_SCENE_DEFINE_ZH = "你是一个有用的 AI 助手。"
+PROMPT_SCENE_DEFINE_PT = "Você é um assistente de IA útil. Responda em português do Brasil."
 
 CFG = Config()
 
-PROMPT_SCENE_DEFINE = (
-    PROMPT_SCENE_DEFINE_ZH if CFG.LANGUAGE == "zh" else PROMPT_SCENE_DEFINE_EN
+PROMPT_SCENE_DEFINE = select_localized(
+    en=PROMPT_SCENE_DEFINE_EN,
+    zh=PROMPT_SCENE_DEFINE_ZH,
+    pt=PROMPT_SCENE_DEFINE_PT,
+    language=CFG.LANGUAGE,
 )
 
 

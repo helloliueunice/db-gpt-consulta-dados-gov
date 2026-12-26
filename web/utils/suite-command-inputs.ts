@@ -39,21 +39,28 @@ export function suiteCommandFileHint(command: SuiteCommand | undefined, locale =
   if (!rules) return '';
   const count = rules.min === rules.max ? `${rules.min}` : `${rules.min}–${rules.max}`;
   const formats = rules.types.map(type => (type === 'application/pdf' ? 'PDF' : type)).join(' / ');
-  return locale.toLowerCase().startsWith('en')
-    ? `Upload ${count} ${formats} file${rules.max === 1 ? '' : 's'}`
-    : `上传 ${count} 份 ${formats} 文件`;
+  const lang = locale.toLowerCase();
+  if (lang.startsWith('zh')) return `上传 ${count} 份 ${formats} 文件`;
+  if (lang.startsWith('pt')) return `Envie ${count} arquivo${rules.max === 1 ? '' : 's'} ${formats}`;
+  return `Upload ${count} ${formats} file${rules.max === 1 ? '' : 's'}`;
 }
 
 export function suiteCommandFileError(problem: SuiteInputProblem, command: SuiteCommand, locale = 'zh'): string {
   const hint = suiteCommandFileHint(command, locale);
-  const isEnglish = locale.toLowerCase().startsWith('en');
-  if (problem === 'unsupported_file_type') {
-    return isEnglish ? `Unsupported file type. ${hint}.` : `附件格式不支持，请${hint}。`;
+  const lang = locale.toLowerCase();
+  if (lang.startsWith('zh')) {
+    if (problem === 'unsupported_file_type') return `附件格式不支持，请${hint}。`;
+    if (problem === 'too_many_files') return `附件数量过多，请${hint}。`;
+    return `请先${hint}，再开始任务。`;
   }
-  if (problem === 'too_many_files') {
-    return isEnglish ? `Too many files. ${hint}.` : `附件数量过多，请${hint}。`;
+  if (lang.startsWith('pt')) {
+    if (problem === 'unsupported_file_type') return `Tipo de arquivo não suportado. ${hint}.`;
+    if (problem === 'too_many_files') return `Arquivos demais. ${hint}.`;
+    return `${hint} antes de iniciar esta tarefa.`;
   }
-  return isEnglish ? `${hint} before starting this task.` : `请先${hint}，再开始任务。`;
+  if (problem === 'unsupported_file_type') return `Unsupported file type. ${hint}.`;
+  if (problem === 'too_many_files') return `Too many files. ${hint}.`;
+  return `${hint} before starting this task.`;
 }
 
 /** Preserve supplied command arguments; otherwise use the localized input guide. */

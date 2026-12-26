@@ -32,7 +32,8 @@ export function suiteCommandKey(suite: SuiteItem, command: SuiteCommand): string
 }
 
 export function getSuiteCommandGroups(suites: SuiteItem[], query = '', locale = 'zh'): SuiteCommandGroup[] {
-  const isEnglish = locale.toLowerCase().startsWith('en');
+  const normalized = locale.toLowerCase();
+  const isEnglish = normalized.startsWith('en') || normalized.startsWith('pt');
   const terms = query.trim().replace(/^\//, '').toLocaleLowerCase().split(/\s+/).filter(Boolean);
   const seen = new Set<string>();
   const groups: SuiteCommandGroup[] = [];

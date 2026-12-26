@@ -159,7 +159,9 @@ class BaseTool(Resource[ToolResourceParameters], ABC):
             "{name}：调用此工具与 {name} API进行交互。{name} API 有什么用？"
             "{description} 参数：{parameters}"
         )
-        template = prompt_template if lang == "en" else prompt_template_zh
+        from dbgpt.util.language import is_chinese
+
+        template = prompt_template_zh if is_chinese(lang) else prompt_template
         if prompt_type == "openai":
             parameters_dict = self.parameters_schema()
             parameters_string = json.dumps(parameters_dict, ensure_ascii=False)

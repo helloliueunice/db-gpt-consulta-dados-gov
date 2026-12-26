@@ -2,7 +2,7 @@ import type { IconName } from './Icons';
 export type Copy = readonly [zh: string, en: string];
 export type Translate = (zh: string, en: string) => string;
 export const translator = (locale: string): Translate =>
-  locale.toLowerCase().startsWith('en') ? (_, en) => en : zh => zh;
+  locale.toLowerCase().startsWith('zh') ? zh => zh : (_, en) => en;
 
 interface Cover {
   id: string;

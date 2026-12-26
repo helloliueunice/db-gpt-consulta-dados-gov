@@ -3,9 +3,11 @@ import { getHarnessEngines, saveHarnessEngine } from '@/client/api/chat';
 import { delDialogue, getDialogueList } from '@/client/api/request';
 import { apiInterceptors } from '@/client/api/tools/interceptors';
 import { DarkSvg, ModelSvg, PanelLeft, SunnySvg } from '@/components/icons';
+import LanguageSwitcher from '@/components/language-switcher';
 import { useStartNewTask } from '@/modules/new-task';
 import type { IChatDialogueSchema } from '@/types/chat';
-import { STORAGE_LANG_KEY, STORAGE_THEME_KEY } from '@/utils/constants/index';
+import { STORAGE_THEME_KEY } from '@/utils/constants/index';
+import { momentLocaleFor, pickByLanguage } from '@/utils/locale';
 import { dashboardUserDisplayText } from '@/utils/dashboard-user-message';
 import Icon, {
   ApartmentOutlined,
@@ -20,7 +22,6 @@ import Icon, {
   DeleteOutlined,
   DeploymentUnitOutlined,
   FormOutlined,
-  GlobalOutlined,
   LineChartOutlined,
   LoadingOutlined,
   MessageOutlined,
@@ -33,6 +34,7 @@ import { Popover, Skeleton, Tooltip, message } from 'antd';
 import cls from 'classnames';
 import moment from 'moment';
 import 'moment/locale/zh-cn';
+import 'moment/locale/pt-br';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -92,7 +94,13 @@ function SideBar() {
   const handleStartNewTask = useCallback(() => {
     void startNewTask().catch(error => {
       console.error('Failed to start a new task', error);
-      message.error(i18n.language === 'en' ? 'Failed to start a new task' : '新建任务失败');
+        message.error(
+          pickByLanguage(i18n.language, {
+            en: 'Failed to start a new task',
+            zh: '新建任务失败',
+            pt: 'Não foi possível iniciar uma nova tarefa',
+          }),
+        );
     });
   }, [i18n.language, startNewTask]);
 
@@ -170,9 +178,11 @@ function SideBar() {
     (engine: string, available: boolean) => {
       if (!available) {
         message.warning(
-          i18n.language === 'en'
-            ? `${engine} engine is unavailable on this deployment`
-            : `引擎 ${engine} 在当前部署上不可用`,
+          pickByLanguage(i18n.language, {
+            en: `${engine} engine is unavailable on this deployment`,
+            zh: `引擎 ${engine} 在当前部署上不可用`,
+            pt: `O mecanismo ${engine} não está disponível nesta implantação`,
+          }),
         );
         return;
       }
@@ -183,12 +193,16 @@ function SideBar() {
         setHarnessEngine(engine);
         message.success(
           engine === 'dbgpt'
-            ? i18n.language === 'en'
-              ? 'Harness: DB-GPT (built-in)'
-              : 'Harness：DB-GPT（内置）'
-            : i18n.language === 'en'
-              ? `Harness: ${engine}`
-              : `Harness：${engine}`,
+            ? pickByLanguage(i18n.language, {
+                en: 'Harness: DB-GPT (built-in)',
+                zh: 'Harness：DB-GPT（内置）',
+                pt: 'Harness: DB-GPT (integrado)',
+              })
+            : pickByLanguage(i18n.language, {
+                en: `Harness: ${engine}`,
+                zh: `Harness：${engine}`,
+                pt: `Harness: ${engine}`,
+              }),
         );
       });
     },
@@ -201,19 +215,11 @@ function SideBar() {
     localStorage.setItem(STORAGE_THEME_KEY, theme);
   }, [mode, setMode]);
 
-  const handleChangeLang = useCallback(() => {
-    const language = i18n.language === 'en' ? 'zh' : 'en';
-    i18n.changeLanguage(language);
-    if (language === 'zh') moment.locale('zh-cn');
-    if (language === 'en') moment.locale('en');
-    localStorage.setItem(STORAGE_LANG_KEY, language);
-  }, [i18n]);
-
   const nav = useMemo(() => {
     const main: RouteItem[] = [
       {
         key: 'dashboards',
-        name: i18n.language === 'en' ? 'Dashboards' : '看板',
+        name: pickByLanguage(i18n.language, { en: 'Dashboards', zh: '看板', pt: 'Painéis' }),
         isActive: pathname.startsWith('/dashboards'),
         IconComponent: DashboardOutlined,
         path: '/dashboards',
@@ -234,7 +240,7 @@ function SideBar() {
       },
       {
         key: 'semantic',
-        name: i18n.language === 'en' ? 'Semantic Layer' : '语义层',
+        name: pickByLanguage(i18n.language, { en: 'Semantic Layer', zh: '语义层', pt: 'Camada semântica' }),
         isActive: pathname.startsWith('/construct/semantic'),
         IconComponent: DeploymentUnitOutlined,
         path: '/construct/semantic',
@@ -411,9 +417,7 @@ function SideBar() {
   );
 
   useEffect(() => {
-    const language = i18n.language;
-    if (language === 'zh') moment.locale('zh-cn');
-    if (language === 'en') moment.locale('en');
+    moment.locale(momentLocaleFor(i18n.language));
   }, [i18n.language]);
 
   useEffect(() => {
@@ -649,14 +653,7 @@ function SideBar() {
               {mode === 'dark' ? <Icon component={DarkSvg} /> : <Icon component={SunnySvg} />}
             </div>
           </Popover>
-          <Popover content={t('language')}>
-            <div
-              className='flex-1 flex items-center justify-center cursor-pointer text-[17px] text-[#8b8b84] hover:text-[#1c1c1a] dark:hover:text-[#e6e4df] transition-colors'
-              onClick={handleChangeLang}
-            >
-              <GlobalOutlined />
-            </div>
-          </Popover>
+          <LanguageSwitcher className='flex-1 flex items-center justify-center cursor-pointer text-[17px] text-[#8b8b84] hover:text-[#1c1c1a] dark:hover:text-[#e6e4df] transition-colors' />
           <Popover content={t(isMenuExpand ? 'Close_Sidebar' : 'Show_Sidebar')}>
             <div
               className='flex-1 flex items-center justify-center cursor-pointer text-[17px] text-[#8b8b84] hover:text-[#1c1c1a] dark:hover:text-[#e6e4df] transition-colors'

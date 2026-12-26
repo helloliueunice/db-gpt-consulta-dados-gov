@@ -101,9 +101,11 @@ class RetrieverResource(Resource[ResourceParameters]):
         )
         prompt_template = f"\nResources-{self.name}:\n {content}"
         prompt_template_zh = f"\n资源-{self.name}:\n {content}"
-        if lang == "en":
-            return prompt_template, self._get_references(chunks)
-        return prompt_template_zh, self._get_references(chunks)
+        from dbgpt.util.language import is_chinese
+
+        if is_chinese(lang):
+            return prompt_template_zh, self._get_references(chunks)
+        return prompt_template, self._get_references(chunks)
 
     async def get_resources(
         self,
@@ -121,10 +123,11 @@ class RetrieverResource(Resource[ResourceParameters]):
 
         prompt_template = """Resources-{name}:\n {content}"""
         prompt_template_zh = """资源-{name}:\n {content}"""
-        if lang == "en":
-            return chunks, prompt_template, self._get_references(chunks)
-        else:
+        from dbgpt.util.language import is_chinese
+
+        if is_chinese(lang):
             return chunks, prompt_template_zh, self._get_references(chunks)
+        return chunks, prompt_template, self._get_references(chunks)
 
     def _get_references(self, docs: List[Chunk]) -> Optional[Dict]:
         references_dict = {}

@@ -61,15 +61,17 @@ class SummaryExtractor(Extractor):
         self._model_name = model_name
         self.llm_metadata = llm_metadata
         self._language = language
-        self._prompt_template = (
-            SUMMARY_PROMPT_TEMPLATE_EN
-            if language == "en"
-            else SUMMARY_PROMPT_TEMPLATE_ZH
+        from dbgpt.util.language import select_localized
+
+        self._prompt_template = select_localized(
+            en=SUMMARY_PROMPT_TEMPLATE_EN,
+            zh=SUMMARY_PROMPT_TEMPLATE_ZH,
+            language=language,
         )
-        self._refine_prompt_template = (
-            REFINE_SUMMARY_TEMPLATE_EN
-            if language == "en"
-            else REFINE_SUMMARY_TEMPLATE_ZH
+        self._refine_prompt_template = select_localized(
+            en=REFINE_SUMMARY_TEMPLATE_EN,
+            zh=REFINE_SUMMARY_TEMPLATE_ZH,
+            language=language,
         )
         self._concurrency_limit_with_llm = concurrency_limit_with_llm
         self._max_iteration_with_llm = max_iteration_with_llm

@@ -58,6 +58,9 @@ export function artifactPresentation(
 ): { label: string; translationKey?: string } {
   if (typeof artifact === 'string') return { label: artifact, translationKey: artifactLabels[artifact] };
   return {
-    label: (language.toLowerCase().startsWith('en') && artifact.name_en) || artifact.name || artifact.type,
+    label:
+      ((language.toLowerCase().startsWith('en') || language.toLowerCase().startsWith('pt')) && artifact.name_en) ||
+      artifact.name ||
+      artifact.type,
   };
 }

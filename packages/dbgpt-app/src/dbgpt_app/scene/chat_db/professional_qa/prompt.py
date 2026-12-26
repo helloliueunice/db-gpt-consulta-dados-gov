@@ -5,6 +5,7 @@ from dbgpt.core import (
     MessagesPlaceholder,
     SystemPromptTemplate,
 )
+from dbgpt.util.language import select_localized
 from dbgpt_app.scene import AppScenePromptTemplateAdapter, ChatScene
 from dbgpt_app.scene.chat_db.professional_qa.out_parser import NormalChatOutputParser
 
@@ -52,8 +53,36 @@ _DEFAULT_TEMPLATE_ZH = """
 一步步思考。
 """
 
-_DEFAULT_TEMPLATE = (
-    _DEFAULT_TEMPLATE_EN if CFG.LANGUAGE == "en" else _DEFAULT_TEMPLATE_ZH
+_DEFAULT_TEMPLATE_PT = """
+Forneça respostas profissionais às solicitações e perguntas. Se não for possível \
+obter a resposta a partir do conteúdo fornecido, diga: "As informações disponíveis \
+na base de conhecimento não são suficientes para responder a esta pergunta." \
+É proibido inventar informações.
+Use as tabelas a seguir para gerar SQL se houver estrutura disponível:
+{table_info}
+
+NOTA: este é um cenário apenas de perguntas e respostas; não é possível executar \
+SQL aqui. A lista de tabelas acima contém apenas as TOP-K tabelas mais relevantes \
+recuperadas de um armazenamento vetorial; NÃO é a lista completa de tabelas do \
+banco. Se o usuário pedir a quantidade total de tabelas, a lista de todas as \
+tabelas, uma visão geral do esquema ou qualquer outro metadado que exija conhecer \
+o banco inteiro, NÃO responda com uma contagem ou lista derivada da lista parcial \
+acima. Em vez disso, reconheça a limitação e mostre a consulta SQL contra \
+INFORMATION_SCHEMA (ou o catálogo do dialeto) que o usuário pode executar em um \
+cenário com execução de SQL para obter a resposta.
+
+Responda em português do Brasil.
+
+pergunta do usuário:
+{input}
+pense passo a passo.
+"""
+
+_DEFAULT_TEMPLATE = select_localized(
+    en=_DEFAULT_TEMPLATE_EN,
+    zh=_DEFAULT_TEMPLATE_ZH,
+    pt=_DEFAULT_TEMPLATE_PT,
+    language=CFG.LANGUAGE,
 )
 
 

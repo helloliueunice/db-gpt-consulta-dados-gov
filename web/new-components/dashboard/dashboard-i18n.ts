@@ -1,3 +1,4 @@
+import { dateLocaleFor, DEFAULT_UI_LANGUAGE } from '@/utils/locale';
 import i18next from 'i18next';
 import { useTranslation } from 'react-i18next';
 
@@ -26,9 +27,9 @@ export function dashboardText(text: string, values: Record<string, unknown> = {}
 /** Subscribe to the site's language switch without remounting or losing drafts. */
 export function useDashboardTranslation() {
   const { i18n } = useTranslation('dashboard', { i18n: i18next, useSuspense: false });
-  return i18n.resolvedLanguage || i18n.language || 'zh';
+  return i18n.resolvedLanguage || i18n.language || DEFAULT_UI_LANGUAGE;
 }
 
 export function dashboardDateLocale() {
-  return i18next.language?.toLowerCase().startsWith('en') ? 'en-US' : 'zh-CN';
+  return dateLocaleFor(i18next.language);
 }

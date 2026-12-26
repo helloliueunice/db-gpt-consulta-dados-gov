@@ -21,8 +21,10 @@ class Config(metaclass=Singleton):
         self.NEW_SERVER_MODE = False
         self.SERVER_LIGHT_MODE = False
 
-        # Gradio language version: en, zh
-        self.LANGUAGE = os.getenv("LANGUAGE", "en")
+        # UI / prompt language: en, zh, pt (pt-BR aliases normalize to pt)
+        from dbgpt.util.language import normalize_language
+
+        self.LANGUAGE = normalize_language(os.getenv("LANGUAGE", "en"))
         self.DBGPT_WEBSERVER_PORT = int(os.getenv("DBGPT_WEBSERVER_PORT", 5670))
 
         self.debug_mode = False

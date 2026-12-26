@@ -4,8 +4,10 @@ import { NewTaskProvider } from '@/modules/new-task';
 import FloatHelper from '@/new-components/layout/FloatHelper';
 import DashboardRouteFrame from '@/new-components/dashboard/DashboardRouteFrame';
 import { STORAGE_LANG_KEY, STORAGE_USERINFO_KEY, STORAGE_USERINFO_VALID_TIME_KEY } from '@/utils/constants/index';
+import { DEFAULT_UI_LANGUAGE, normalizeUiLanguage } from '@/utils/locale';
 import { App, ConfigProvider, MappingAlgorithm, theme } from 'antd';
 import enUS from 'antd/locale/en_US';
+import ptBR from 'antd/locale/pt_BR';
 import zhCN from 'antd/locale/zh_CN';
 import classNames from 'classnames';
 import type { AppProps } from 'next/app';
@@ -45,7 +47,7 @@ function CssWrapper({ children }: { children: React.ReactElement }) {
   }, [mode]);
 
   useEffect(() => {
-    i18n.changeLanguage?.(window.localStorage.getItem(STORAGE_LANG_KEY) || 'zh');
+    i18n.changeLanguage?.(normalizeUiLanguage(window.localStorage.getItem(STORAGE_LANG_KEY) || DEFAULT_UI_LANGUAGE));
   }, [i18n]);
 
   return (
@@ -122,7 +124,13 @@ function LayoutWrapper({ children }: { children: React.ReactNode }) {
 
   return (
     <ConfigProvider
-      locale={i18n.language === 'en' ? enUS : zhCN}
+      locale={
+        normalizeUiLanguage(i18n.language) === 'en'
+          ? enUS
+          : normalizeUiLanguage(i18n.language) === 'zh'
+            ? zhCN
+            : ptBR
+      }
       theme={{
         token: {
           colorPrimary: '#0C75FC',

@@ -152,7 +152,11 @@ class BaseIntentDetection(ABC):
         language: str = "en",
     ) -> IntentDetectionResponse:
         """Detect intent from messages."""
-        default_prompt = _DEFAULT_PROMPT if language == "en" else _DEFAULT_PROMPT_ZH
+        from dbgpt.util.language import select_localized
+
+        default_prompt = select_localized(
+            en=_DEFAULT_PROMPT, zh=_DEFAULT_PROMPT_ZH, language=language
+        )
 
         models = await self.llm_client.models()
         if not models:

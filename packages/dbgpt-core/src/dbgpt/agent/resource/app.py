@@ -133,7 +133,9 @@ class AppResource(Resource[ResourceParameters]):
             "{name}：Call this resource to interact with the application {app_name} ."
             "What is the application {app_name} useful for? {description} "
         )
-        template = prompt_template_en if lang == "en" else prompt_template_zh
+        from dbgpt.util.language import is_chinese
+
+        template = prompt_template_zh if is_chinese(lang) else prompt_template_en
 
         return (
             template.format(

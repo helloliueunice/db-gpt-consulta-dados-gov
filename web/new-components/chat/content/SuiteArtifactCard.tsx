@@ -40,7 +40,7 @@ async function request<T = any>(path: string, method = 'GET', body?: any): Promi
 
 export default function SuiteArtifactCard({ content }: { content: SuiteArtifact }) {
   const { i18n } = useTranslation();
-  const en = i18n.language.startsWith('en');
+  const en = !i18n.language.startsWith('zh');
   const text = (zh: string, english: string) => (en ? english : zh);
   const router = useRouter();
   const [artifact, setArtifact] = useState(content);

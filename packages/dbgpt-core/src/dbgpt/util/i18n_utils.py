@@ -21,6 +21,10 @@ _DEFAULT_LANGUAGE = os.getenv("LANGUAGE", "en")
 _LANGUAGE_MAPPING = {
     "zh": "zh_CN",
     "zh_CN": "zh_CN",
+    "zh-CN": "zh_CN",
+    "pt": "pt_BR",
+    "pt_BR": "pt_BR",
+    "pt-BR": "pt_BR",
 }
 
 

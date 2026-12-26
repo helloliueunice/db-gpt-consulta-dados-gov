@@ -84,14 +84,16 @@ export function scoreSuites(
 /** Locale-aware display name: EN prefers manifest display_en, else display/slug. */
 export function suiteDisplayName(suite: SuiteItem, lang?: string): string {
   const snap = suite.manifest_snapshot;
-  const isEn = (lang || '').toLowerCase().startsWith('en');
+  const normalized = (lang || '').toLowerCase();
+  const isEn = normalized.startsWith('en') || normalized.startsWith('pt');
   if (isEn && snap?.display_en) return snap.display_en;
   return suite.display || snap?.display || suite.name;
 }
 
 /** Translate presentation fields without changing command IDs or database scope. */
 export function localizeSuite(suite: SuiteItem, lang?: string): SuiteItem {
-  const isEn = (lang || '').toLowerCase().startsWith('en');
+  const normalized = (lang || '').toLowerCase();
+  const isEn = normalized.startsWith('en') || normalized.startsWith('pt');
   const snap = suite.manifest_snapshot;
   const skills = suite.skill_details ?? snap?.skill_details;
   return {

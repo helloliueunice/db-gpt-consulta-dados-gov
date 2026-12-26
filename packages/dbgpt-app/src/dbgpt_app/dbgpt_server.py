@@ -381,9 +381,12 @@ def load_config(config_file: str = None) -> ApplicationConfig:
     cfg = ConfigurationManager.from_file(config_file)
     sys_config = cfg.parse_config(SystemParameters, prefix="system")
     # Must set default language before any i18n usage
-    set_default_language(sys_config.language)
+    from dbgpt.util.language import normalize_language
+
+    language = normalize_language(sys_config.language)
+    set_default_language(language)
     _CFG = Config()
-    _CFG.LANGUAGE = sys_config.language
+    _CFG.LANGUAGE = language
 
     # Scan all configs
     scan_configs()

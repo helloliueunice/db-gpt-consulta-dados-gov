@@ -7,6 +7,7 @@ from dbgpt.core import (
     MessagesPlaceholder,
     SystemPromptTemplate,
 )
+from dbgpt.util.language import select_localized
 from dbgpt_app.scene import AppScenePromptTemplateAdapter, ChatScene
 from dbgpt_app.scene.chat_db.auto_execute.out_parser import DbChatOutputParser
 
@@ -15,6 +16,7 @@ CFG = Config()
 
 _PROMPT_SCENE_DEFINE_EN = "You are a database expert. "
 _PROMPT_SCENE_DEFINE_ZH = "你是一个数据库专家. "
+_PROMPT_SCENE_DEFINE_PT = "Você é um especialista em bancos de dados. "
 
 _DEFAULT_TEMPLATE_EN = """
 Please answer the user's question based on the database selected by the user and some \
@@ -79,21 +81,79 @@ _DEFAULT_TEMPLATE_ZH = """
 
 """
 
-_DEFAULT_TEMPLATE = (
-    _DEFAULT_TEMPLATE_EN if CFG.LANGUAGE == "en" else _DEFAULT_TEMPLATE_ZH
+_DEFAULT_TEMPLATE_PT = """
+Responda à pergunta do usuário com base no banco de dados selecionado e em parte \
+das definições de estrutura das tabelas disponíveis.
+Nome do banco de dados:
+     {db_name}
+Definição da estrutura das tabelas:
+     {table_info}
+
+Restrições:
+    1. Entenda a intenção do usuário a partir da pergunta e use a estrutura de \
+    tabelas fornecida para criar um SQL {dialect} gramaticalmente correto. \
+    Se SQL não for necessário, responda diretamente à pergunta.
+    2. Sempre limite a consulta a no máximo {top_k} resultados, a menos que o \
+    usuário especifique na pergunta a quantidade exata de linhas desejada.
+    3. Use apenas as tabelas presentes na estrutura fornecida para gerar o SQL. \
+    Se não for possível gerar o SQL com essa estrutura, diga: "As informações de \
+    estrutura das tabelas fornecidas não são suficientes para gerar consultas SQL." \
+    É proibido inventar informações.
+    4. Ao gerar o SQL, não confunda o relacionamento entre tabelas e colunas.
+    5. Verifique se o SQL está correto e, estando correto, otimize o desempenho \
+    da consulta.
+    6. Escolha a melhor forma de exibição entre as opções abaixo e coloque o nome \
+    do tipo no parâmetro name do formato de retorno. Se não houver uma opção \
+    adequada, use 'Table'. Formas de exibição disponíveis: {display_type}
+    7. Escreva thoughts, direct_response, títulos e explicações em português do \
+    Brasil. O SQL deve permanecer válido e usar os nomes reais de tabelas e colunas.
+
+Pergunta do usuário:
+    {user_input}
+Pense passo a passo e responda no seguinte formato JSON:
+    {response}
+Garanta que a resposta seja um JSON correto e possa ser lido por Python json.loads.
+
+"""
+
+_DEFAULT_TEMPLATE = select_localized(
+    en=_DEFAULT_TEMPLATE_EN,
+    zh=_DEFAULT_TEMPLATE_ZH,
+    pt=_DEFAULT_TEMPLATE_PT,
+    language=CFG.LANGUAGE,
 )
 
-PROMPT_SCENE_DEFINE = (
-    _PROMPT_SCENE_DEFINE_EN if CFG.LANGUAGE == "en" else _PROMPT_SCENE_DEFINE_ZH
+PROMPT_SCENE_DEFINE = select_localized(
+    en=_PROMPT_SCENE_DEFINE_EN,
+    zh=_PROMPT_SCENE_DEFINE_ZH,
+    pt=_PROMPT_SCENE_DEFINE_PT,
+    language=CFG.LANGUAGE,
 )
 
-RESPONSE_FORMAT_SIMPLE = {
-    "thoughts": "thoughts summary to say to user",
-    "direct_response": "If the context is sufficient to answer user, reply directly "
-    "without sql",
-    "sql": "SQL Query to run",
-    "display_type": "Data display method",
-}
+RESPONSE_FORMAT_SIMPLE = select_localized(
+    en={
+        "thoughts": "thoughts summary to say to user",
+        "direct_response": "If the context is sufficient to answer user, reply directly "
+        "without sql",
+        "sql": "SQL Query to run",
+        "display_type": "Data display method",
+    },
+    zh={
+        "thoughts": "thoughts summary to say to user",
+        "direct_response": "If the context is sufficient to answer user, reply directly "
+        "without sql",
+        "sql": "SQL Query to run",
+        "display_type": "Data display method",
+    },
+    pt={
+        "thoughts": "resumo do raciocínio para o usuário, em português do Brasil",
+        "direct_response": "Se o contexto for suficiente para responder, responda "
+        "diretamente sem SQL, em português do Brasil",
+        "sql": "Consulta SQL a executar",
+        "display_type": "Forma de exibição dos dados",
+    },
+    language=CFG.LANGUAGE,
+)
 
 
 # Temperature is a configuration hyperparameter that controls the randomness of

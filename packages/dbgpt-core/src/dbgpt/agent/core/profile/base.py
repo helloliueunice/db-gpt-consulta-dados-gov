@@ -624,17 +624,19 @@ class ProfileConfig(BaseModel):
         if isinstance(examples, ConfigInfo):
             examples = examples.query(**call_args)
         if isinstance(system_prompt_template, ConfigInfo):
+            from dbgpt.util.language import is_chinese
+
             system_prompt_template.default = (
-                _DEFAULT_SYSTEM_TEMPLATE
-                if prefer_prompt_language == "en"
-                else _DEFAULT_SYSTEM_TEMPLATE_ZH
+                _DEFAULT_SYSTEM_TEMPLATE_ZH
+                if is_chinese(prefer_prompt_language)
+                else _DEFAULT_SYSTEM_TEMPLATE
             )
             system_prompt_template = system_prompt_template.query(**call_args)
         if isinstance(user_prompt_template, ConfigInfo):
             user_prompt_template.default = (
-                _DEFAULT_USER_TEMPLATE
-                if prefer_prompt_language == "en"
-                else _DEFAULT_USER_TEMPLATE_ZH
+                _DEFAULT_USER_TEMPLATE_ZH
+                if is_chinese(prefer_prompt_language)
+                else _DEFAULT_USER_TEMPLATE
             )
             user_prompt_template = user_prompt_template.query(**call_args)
         if isinstance(write_memory_template, ConfigInfo):

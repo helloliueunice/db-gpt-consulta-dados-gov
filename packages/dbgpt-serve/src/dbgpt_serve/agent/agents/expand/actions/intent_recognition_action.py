@@ -55,7 +55,9 @@ class IntentRecognitionAction(Action[IntentRecognitionInput]):
 
     @property
     def ai_out_schema(self) -> Optional[str]:
-        if self.language == "en":
+        from dbgpt.util.language import is_chinese
+
+        if not is_chinese(self.language):
             out_put_schema = {
                 "intent": "[The recognized intent is placed here]",
                 "app_code": "[App code in selected intent]",

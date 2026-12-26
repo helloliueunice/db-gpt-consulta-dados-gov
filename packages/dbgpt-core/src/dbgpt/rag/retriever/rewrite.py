@@ -72,10 +72,12 @@ class QueryRewrite:
         self._model_name = model_name
         self._llm_client = llm_client
         self._language = language
-        self._prompt_template = (
-            REWRITE_PROMPT_TEMPLATE_EN
-            if language == "en"
-            else REWRITE_PROMPT_TEMPLATE_ZH
+        from dbgpt.util.language import select_localized
+
+        self._prompt_template = select_localized(
+            en=REWRITE_PROMPT_TEMPLATE_EN,
+            zh=REWRITE_PROMPT_TEMPLATE_ZH,
+            language=language,
         )
 
     async def rewrite(

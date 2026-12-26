@@ -1,4 +1,5 @@
 from dbgpt._private.config import Config
+from dbgpt.util.language import select_localized
 from dbgpt.core import (
     ChatPromptTemplate,
     HumanPromptTemplate,
@@ -56,8 +57,32 @@ Multiple fragments can be cited as [1][3].
             {question},when answering, use the same language as the "user".
 """
 
-_DEFAULT_TEMPLATE = (
-    _DEFAULT_TEMPLATE_EN if CFG.LANGUAGE == "en" else _DEFAULT_TEMPLATE_ZH
+_DEFAULT_TEMPLATE_PT = """ Com base nas informações conhecidas abaixo, responda às \
+perguntas do usuário de forma profissional e concisa.
+restrições:
+    1. Se as informações conhecidas tiverem imagens, links, tabelas ou blocos de \
+    código em markdown, mantenha esses elementos originais na resposta, sem \
+    descartá-los nem alterá-los. Por exemplo: ![image.png](xxx), [xxx](xxx), \
+    |xxx|xxx|xxx| e ```xxx```.
+    2. Se não for possível obter a resposta a partir do conteúdo fornecido, diga: \
+    "O conteúdo da base de conhecimento não é suficiente para responder a esta \
+    pergunta." É proibido inventar informações.
+    3. Ao responder, prefira resumir em pontos 1, 2, 3 e use markdown.
+    4. Ao citar informações conhecidas, acrescente o índice da citação ao final da \
+    frase, no formato [1] [2], correspondente ao número do fragmento. Se a frase \
+    combinar vários fragmentos, use [1][3].
+    5. Responda em português do Brasil.
+            conteúdo conhecido:
+            {context}
+            pergunta:
+            {question}
+"""
+
+_DEFAULT_TEMPLATE = select_localized(
+    en=_DEFAULT_TEMPLATE_EN,
+    zh=_DEFAULT_TEMPLATE_ZH,
+    pt=_DEFAULT_TEMPLATE_PT,
+    language=CFG.LANGUAGE,
 )
 
 PROMPT_NEED_STREAM_OUT = True

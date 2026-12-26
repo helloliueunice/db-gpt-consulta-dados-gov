@@ -1,6 +1,7 @@
 import json
 
 from dbgpt._private.config import Config
+from dbgpt.util.language import select_localized
 from dbgpt.core import (
     ChatPromptTemplate,
     HumanPromptTemplate,
@@ -156,23 +157,102 @@ _RESPONSE_FORMAT_SIMPLE_EN = {
     "analysis_program": ["1. Analysis plan ", "2. Analysis plan "],
 }
 
-RESPONSE_FORMAT_SIMPLE = (
-    _RESPONSE_FORMAT_SIMPLE_EN if CFG.LANGUAGE == "en" else _RESPONSE_FORMAT_SIMPLE_ZH
+_PROMPT_SCENE_DEFINE_PT = "Você é um especialista em análise de dados. "
+_USER_INPUT_PT = "Analise os dados fornecidos"
+
+_RESPONSE_FORMAT_SIMPLE_PT = {
+    "data_analysis": "Resumo da análise do conteúdo dos dados, em português do Brasil",
+    "column_analysis": [
+        {
+            "old_column_name": "Nome original da coluna",
+            "new_column_name": "Novo nome convertido da coluna",
+            "column_description": "Descrição do campo e explicação de termos técnicos "
+            "(o mais simples e claro possível, em português do Brasil)",
+        }
+    ],
+    "analysis_program": ["1. Plano de análise ", "2. Plano de análise "],
+}
+
+_DEFAULT_TEMPLATE_PT = """
+Você recebeu dados do usuário e deve compreendê-los e responder conforme os \
+requisitos abaixo.
+Os dados estão em uma tabela DuckDB; uma amostra é a seguinte:
+``````json
+{data_example}
+``````
+O resumo da tabela é o seguinte:
+``````json
+{table_summary}
+``````
+A estrutura da tabela DuckDB é a seguinte:
+{table_schema}
+Analise o significado e a função de cada coluna e explique termos técnicos de forma \
+simples, com estes requisitos:
+1. Leia com atenção a estrutura, as amostras e o resumo da tabela
+2. Extraia nome da coluna, tipo, significado e formato dos dados
+3. Para padronizar a estrutura, converta os nomes originais, por exemplo "idade" \
+para "idade" em minúsculas e "Progresso de conclusão" para "progresso_de_conclusao"
+4. Informe o nome original, o nome convertido, o tipo, o significado e o formato
+5. Se for tipo temporal, informe o formato, por exemplo: yyyy-MM-dd HH:MM:ss
+6. Sugira ideias úteis de análise em diferentes dimensões, da mais simples à mais \
+complexa
+7. Devolva as informações no formato abaixo, em JSON válido
+Regras de conversão de nomes de coluna:
+1. Se estiver em letras, converta para minúsculas e troque espaços por underscore
+2. Se for número, mantenha como está
+3. Se estiver em chinês, traduza o nome do campo para inglês e troque espaços por \
+underscore
+4. Se estiver em outro idioma, inclusive português, normalize para um identificador \
+estável em minúsculas com underscore, sem acentos
+5. Remova caracteres especiais
+6. O DuckDB segue o padrão SQL: identificadores não podem começar com número
+7. Todas as colunas devem ser analisadas e convertidas; a saída deve ser JSON
+Evite frases como ' // ... (análise semelhante para as outras colunas) ...'
+8. No JSON, informe o nome original, o novo nome e a análise do significado da coluna. \
+Se for tipo temporal, informe o formato, por exemplo: yyyy-MM-dd HH:MM:ss
+Você deve responder somente em JSON, em português do Brasil nos textos descritivos:
+A propriedade `data_analysis` é o resumo da análise,
+`column_analysis` é um array JSON com a conversão e a análise de cada coluna,
+`analysis_program` é o plano de análise.
+Pense passo a passo, responda apenas em JSON e garanta que possa ser lido por \
+json.loads() do Python.
+O formato da resposta é:
+```json
+    {response}
+```
+"""
+
+RESPONSE_FORMAT_SIMPLE = select_localized(
+    en=_RESPONSE_FORMAT_SIMPLE_EN,
+    zh=_RESPONSE_FORMAT_SIMPLE_ZH,
+    pt=_RESPONSE_FORMAT_SIMPLE_PT,
+    language=CFG.LANGUAGE,
 )
 
 
-_DEFAULT_TEMPLATE = (
-    _DEFAULT_TEMPLATE_EN if CFG.LANGUAGE == "en" else _DEFAULT_TEMPLATE_ZH
+_DEFAULT_TEMPLATE = select_localized(
+    en=_DEFAULT_TEMPLATE_EN,
+    zh=_DEFAULT_TEMPLATE_ZH,
+    pt=_DEFAULT_TEMPLATE_PT,
+    language=CFG.LANGUAGE,
 )
 
-PROMPT_SCENE_DEFINE = (
-    _PROMPT_SCENE_DEFINE_EN if CFG.LANGUAGE == "en" else _PROMPT_SCENE_DEFINE_ZH
+PROMPT_SCENE_DEFINE = select_localized(
+    en=_PROMPT_SCENE_DEFINE_EN,
+    zh=_PROMPT_SCENE_DEFINE_ZH,
+    pt=_PROMPT_SCENE_DEFINE_PT,
+    language=CFG.LANGUAGE,
 )
 
 _USER_INPUT = "Please analyze the data for you"
 _USER_INPUT_ZH = "请分析给你的数据"
 
-USER_INPUT = _USER_INPUT if CFG.LANGUAGE == "en" else _USER_INPUT_ZH
+USER_INPUT = select_localized(
+    en=_USER_INPUT,
+    zh=_USER_INPUT_ZH,
+    pt=_USER_INPUT_PT,
+    language=CFG.LANGUAGE,
+)
 
 
 PROMPT_NEED_STREAM_OUT = False

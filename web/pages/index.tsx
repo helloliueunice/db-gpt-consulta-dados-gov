@@ -4956,9 +4956,11 @@ const Playground: NextPage = () => {
       <p className='text-xs leading-5 text-gray-500 dark:text-gray-400' data-testid='suite-material-guide'>
         {suiteInputHint}
         {effectiveSuite?.scenario_id === 'financial' &&
-          (i18n.language.startsWith('en')
-            ? '. For saved-report follow-ups, ask directly without selecting a new-analysis command.'
-            : '；追问已有报告时直接输入问题，无需重新选择分析命令。')}
+          (i18n.language.startsWith('zh')
+            ? '；追问已有报告时直接输入问题，无需重新选择分析命令。'
+            : i18n.language.startsWith('pt')
+              ? '. Para perguntas sobre um relatório já salvo, escreva diretamente, sem escolher um novo comando de análise.'
+              : '. For saved-report follow-ups, ask directly without selecting a new-analysis command.')}
       </p>
       <Upload {...uploadProps}>
         <Button size='small' icon={<FilePdfOutlined />} data-testid='suite-upload-files'>
@@ -5014,11 +5016,23 @@ const Playground: NextPage = () => {
       className='inline-flex items-center gap-2 max-w-full text-sm leading-7 text-[#18a447]'
     >
       <SuiteHammerIcon className='flex-shrink-0' />
-      <span>{i18n.language.startsWith('en') ? 'Create expert suite' : '专家套件创建'}</span>
+      <span>
+        {i18n.language.startsWith('zh')
+          ? '专家套件创建'
+          : i18n.language.startsWith('pt')
+            ? 'Criar suíte de especialistas'
+            : 'Create expert suite'}
+      </span>
       <button
         type='button'
         data-testid='suite-creation-remove'
-        aria-label={i18n.language.startsWith('en') ? 'Cancel suite creation' : '取消套件创建'}
+        aria-label={
+          i18n.language.startsWith('zh')
+            ? '取消套件创建'
+            : i18n.language.startsWith('pt')
+              ? 'Cancelar criação da suíte'
+              : 'Cancel suite creation'
+        }
         onClick={clearCreationContext}
         className='inline-flex h-6 w-6 items-center justify-center rounded-full hover:bg-green-100'
       >
@@ -5604,9 +5618,11 @@ const Playground: NextPage = () => {
                             {...composerTextareaProps}
                             placeholder={
                               suiteCreationMode
-                                ? i18n.language.startsWith('en')
-                                  ? 'Describe the suite you need: tasks, skills, outputs. Attach reference materials.'
-                                  : '描述你想创建的套件：任务、技能、产物要求，也可以上传参考材料'
+                                ? i18n.language.startsWith('zh')
+                                  ? '描述你想创建的套件：任务、技能、产物要求，也可以上传参考材料'
+                                  : i18n.language.startsWith('pt')
+                                    ? 'Descreva a suíte de que você precisa: tarefas, habilidades e entregas. Anexe materiais de referência.'
+                                    : 'Describe the suite you need: tasks, skills, outputs. Attach reference materials.'
                                 : t('ask_data_question') ||
                                   'Ask a question about your database, upload a CSV, or generate a report...'
                             }
@@ -6372,9 +6388,11 @@ const Playground: NextPage = () => {
                           {...composerTextareaProps}
                           placeholder={
                             suiteCreationMode
-                              ? i18n.language.startsWith('en')
-                                ? 'Describe the suite you need: tasks, skills, outputs. Attach reference materials.'
-                                : '描述你想创建的套件：任务、技能、产物要求，也可以上传参考材料'
+                              ? i18n.language.startsWith('zh')
+                                ? '描述你想创建的套件：任务、技能、产物要求，也可以上传参考材料'
+                                : i18n.language.startsWith('pt')
+                                  ? 'Descreva a suíte de que você precisa: tarefas, habilidades e entregas. Anexe materiais de referência.'
+                                  : 'Describe the suite you need: tasks, skills, outputs. Attach reference materials.'
                               : t('ask_data_question') ||
                                 'Ask a question about your database, upload a CSV, or generate a report...'
                           }

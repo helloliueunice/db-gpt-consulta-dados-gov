@@ -395,7 +395,9 @@ const SemanticCenter = () => {
                     render: (v?: string) => (
                       <span className={styles.muted}>
                         {v && Number.isFinite(Date.parse(v))
-                          ? new Date(v).toLocaleString(i18n.language.startsWith('en') ? 'en-US' : 'zh-CN', {
+                          ? new Date(v).toLocaleString(
+                              i18n.language.startsWith('en') ? 'en-US' : i18n.language.startsWith('zh') ? 'zh-CN' : 'pt-BR',
+                              {
                               month: 'short',
                               day: 'numeric',
                               hour: '2-digit',

@@ -1,4 +1,5 @@
 from dbgpt._private.config import Config
+from dbgpt.util.language import select_localized
 from dbgpt.core import (
     ChatPromptTemplate,
     HumanPromptTemplate,
@@ -200,12 +201,107 @@ ORDER BY year_month ASC;
 """
 
 
-_DEFAULT_TEMPLATE = (
-    _DEFAULT_TEMPLATE_EN if CFG.LANGUAGE == "en" else _DEFAULT_TEMPLATE_ZH
+_PROMPT_SCENE_DEFINE_PT = "Você é um especialista em análise de dados. "
+_DEFAULT_TEMPLATE_PT = """
+O usuário tem um arquivo de tabela para analisar, já importado para uma tabela DuckDB.
+Uma amostra dos dados é a seguinte:
+``````json
+{data_example}
+``````
+A estrutura da tabela DuckDB é a seguinte:
+{table_schema}
+No DuckDB, observe com atenção estas regras de sintaxe:
+``````markdown
+### Ao usar GROUP BY em consultas SQL do DuckDB:
+1. Qualquer coluna não agregada no SELECT também deve aparecer no GROUP BY
+2. Ao referenciar uma coluna em ORDER BY ou funções de janela, essa coluna precisa \
+ter sido selecionada na CTE ou consulta anterior
+3. Em CTEs com várias camadas, mantenha a consistência das referências de colunas, \
+especialmente nas usadas para ordenação e junção
+4. Se uma coluna não precisar de valor exato, ANY_VALUE() pode ser usado
+``````
+Com base na estrutura fornecida, responda às perguntas do usuário por meio de análise \
+SQL no DuckDB, atendendo às restrições abaixo.
+Restrições:
+	1. Entenda a pergunta e analise com SQL DuckDB. Devolva o conteúdo no formato \
+	exigido, com o SQL no parâmetro correspondente
+	2. Escolha a melhor forma de exibição entre as opções abaixo e coloque o nome do \
+	tipo no parâmetro name. Se não houver opção adequada, use 'Table'. Formas \
+	disponíveis: {display_type}
+	3. O nome da tabela no SQL é: {table_name}. Não use colunas que não existam na \
+	estrutura
+	4. Priorize a análise de dados. Se a pergunta não envolver análise, responda com \
+	base no seu entendimento
+    5. No DuckDB, trate timestamps com funções próprias (como to_timestamp()), não \
+    com CAST direto
+    6. Comentários devem ficar em linha separada, não na mesma linha do SQL
+	7. Converta a parte SQL da saída para:
+	<api-call><name>[forma de exibição]</name><args><sql>\
+	[SQL DuckDB correto de análise]</sql></args></api-call>
+	8. Escreva o resumo, títulos e explicações em português do Brasil. O SQL deve \
+	permanecer válido.
+
+Pense passo a passo e garanta que a resposta tenha o formato:
+    [Resumo do que será dito ao usuário]<api-call><name>[forma de exibição]</name><args>\
+    <sql>[SQL DuckDB correto de análise]</sql></args></api-call>
+Você pode usar os exemplos abaixo:
+
+Exemplo 1:
+user: Analise as vendas e o lucro por região, mostrando o nome da região, o total de \
+vendas, o lucro total e a margem média (lucro/vendas).
+assistant: [Raciocínio da análise]
+1. Identificar a dimensão principal (região) e os indicadores (vendas, lucro, margem)
+2. Calcular a margem depois da agregação, para evitar erro no denominador
+3. Filtrar regiões vazias para manter a precisão
+4. Ordenar por vendas em ordem decrescente para facilitar a leitura
+<api-call><name>response_table</name><args><sql>
+SELECT region AS regiao,
+       SUM(sales) AS total_vendas,
+       SUM(profit) AS lucro_total,
+       SUM(profit)/NULLIF(SUM(sales),0) AS margem
+FROM sales_records
+WHERE region IS NOT NULL
+GROUP BY region
+ORDER BY total_vendas DESC;
+</sql></args></api-call>
+
+Exemplo 2:
+user: Mostre a tendência mensal de vendas dos últimos 2 anos, com ano-mês, total de \
+pedidos e valor médio do pedido.
+assistant:
+[Insights da análise]
+1. Use DATE_TRUNC para granularidade mensal
+2. Calcule dinamicamente o período de 24 meses
+3. Ordene pela data do pedido para manter a tendência cronológica
+4. Filtre order_date nulo para preservar a integridade
+<api-call><name>response_table</name><args><sql>
+SELECT
+  DATE_TRUNC('month', order_date)::DATE AS year_month,
+  COUNT(DISTINCT order_id) AS order_count,
+  AVG(order_value) AS avg_order_value
+FROM orders
+WHERE order_date >= CURRENT_DATE - INTERVAL '2 years'
+  AND order_date IS NOT NULL
+GROUP BY 1
+ORDER BY year_month ASC;
+</sql></args></api-call>
+A resposta deve seguir o formato <api-call>! Responda em português do Brasil, \
+salvo se o usuário pedir outro idioma.
+Pergunta do usuário: {user_input}
+"""
+
+_DEFAULT_TEMPLATE = select_localized(
+    en=_DEFAULT_TEMPLATE_EN,
+    zh=_DEFAULT_TEMPLATE_ZH,
+    pt=_DEFAULT_TEMPLATE_PT,
+    language=CFG.LANGUAGE,
 )
 
-_PROMPT_SCENE_DEFINE = (
-    _PROMPT_SCENE_DEFINE_EN if CFG.LANGUAGE == "en" else _PROMPT_SCENE_DEFINE_ZH
+_PROMPT_SCENE_DEFINE = select_localized(
+    en=_PROMPT_SCENE_DEFINE_EN,
+    zh=_PROMPT_SCENE_DEFINE_ZH,
+    pt=_PROMPT_SCENE_DEFINE_PT,
+    language=CFG.LANGUAGE,
 )
 
 
