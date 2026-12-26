@@ -44,6 +44,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install pytest pytest-cov "pydantic>=2.6.0"
 
+
       - name: Run tests
         env:
           PYTHONPATH: packages/dbgpt-core/src:packages/dbgpt-app/src
